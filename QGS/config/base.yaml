@@ -1,0 +1,99 @@
+skip_train: False
+skip_test: True
+skip_mesh: False
+skip_cull: False
+skip_metrics: False
+render_path: False
+case_name: 9
+root_dir: /root/data1/test/QGS/input/${case_name}
+pipeline:
+  convert_SHs_python: false
+  compute_view2gaussian_python: false
+  debug: False
+  depth_ratio: 1.0    #ke tiao zheng can shu  zuo zhe jian yi can shu :1.0
+  checkpoint_iterations: []
+  reciprocal_z: False
+  occlusion_awared_denom: False
+  unbounded: False
+  num_cluster: 50
+  mesh_res: 1024      
+  voxel_size: 0.004   #2DGS can shu:-1.0  QGS can shu:0.004 
+  sdf_trunc: 0.016    #2DGS can shu:-1.0  QGS can shu:0.016
+  depth_trunc: 3.0  #2DGS can shu:-1.0  QGS can shu:3.0
+
+dataset:
+  name: colmap
+  model_path: ${model_path}
+  type: all # all || iterable
+  kernel_size: -1
+  undistortion: True
+  use_alpha: True
+  downsample: 0.5
+  eval: False
+  hold: 10000
+  resolution: -1
+  data_device: cuda
+  white_background: false
+
+gs_model:
+  sigma: 3.
+  sh_degree: 3
+  root_dir: ${root_dir}
+  output_dir: ${root_dir}/exp/QGS
+  model_path: ${model_path}
+  load_iteration: false
+  images: "images"
+  downsample: ${dataset.downsample}
+  white_background: ${dataset.white_background}
+  eval: ${dataset.eval}
+
+optimizer:
+  iterations: 30000
+  position_lr_init: 0.00016         #yuan lai can shu 0.00016
+  position_lr_final: 0.0000016      #yuan lai can shu 0.00000016
+  position_lr_delay_mult: 0.01
+  position_lr_max_steps: 30000
+  feature_lr: 2.5e-3                #yuan lai can shu 2.5e-3      can shu she zhi wei 5.e-3
+  opacity_lr: 5.e-2                 #yuan lai can shu 5.e-2       can shu she zhi wei 1.e-2
+  scaling_lr: 5.e-3                 #yuan lai can shu 5.e-3       can shu she zhi wei 1.e-2            
+  rotation_lr: 1.e-3
+  
+  
+  percent_dense: 0.001            #2DGS  can shu: 0.01  QGS  can shu: 0.0001   yong yu ying xiang     yong yu kong zhi wang ge cai yang de chou mi cheng du 
+  
+  
+  densification_interval: 500       #yuan lai can shu 100  yong lai kong zhi duo shao ci die dai hou dian yun kai shi zeng jia 
+  opacity_reset_interval: 3000      #yuan lai can shu 3000 can shu kong zhi duo shao ci die dai dui dian yuan huo gao si jin xing bu tou ming du chong zhi
+  densify_from_iter: 500            #yuan lai can shu 500  cong na ge die dai shu kai shi jin xing dian yun de mi ji hua cao zuo    
+  
+           
+  densify_until_iter: 15000         #yuan lai can shu 15000 shi yong lai xian shi die dai ci shu da dao duo shao ci shi bu zai zeng jia xin dian yun 
+  
+  normal_from_iter: 7000            #2DGS wu gai can shu     yuan lai can shu 7000
+  dist_from_iter: 3000              #2DGS wu gai can shu     yuan lai can shu 3000
+  curv_from_iter: 1000000           #2DGS wu gai can shu
+  
+  densify_grad_threshold: 0.3      #2DGS can shu:0.0002  QGS  can shu:0.5   zuo zhe jian yi can shu: kong zhi gao si ji yuan shu liang
+  random_background: false
+  reset_opacity_densify_delay: 0    #2DGS wu gai can shu
+
+
+  curvature_clamp_threshold: -1.0  #2DGS wu gai can shu  QGS can shu: -10.0     zuo zhe jian yi can shu: qu lv xian zhi qu lv de dui shu zhi,fang zhi shu zhi bu wen ding 
+  occupancy_rate: 0.0               #2DGS wu gai can shu
+  lambda_dssim: 0.2
+  
+  
+  lambda_dist: 10.0                  #2DGS  can shu:0.0  QGS  can shu:50000    zuo zhe jian yi can shu: kong zhi gao si ji yuan de jin cou xing   
+  
+  lambda_curv_dist: 0.0             # Simply using this two loss (curv dist and flat) performs poor    wu gai can shu
+  lambda_curv_flat: 0.0             #2DGS wu gai can shu
+  lambda_normal: 0.05
+model_path: > 
+  ${root_dir}/exp/DepthRatio=${pipeline.depth_ratio}_
+  DensifyGrad=${optimizer.densify_grad_threshold}_
+  CurvClamp=${optimizer.curvature_clamp_threshold}_
+  Dist=${optimizer.lambda_dist}_
+  Percendent=${optimizer.percent_dense}
+
+save_iterations: [30000]
+checkpoint_iterations: [30000]
